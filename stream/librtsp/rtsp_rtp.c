@@ -311,7 +311,7 @@ rtp_connect (char *hostname, int port)
   /* Increase the socket rx buffer size to maximum -- this is UDP */
   rxsockbufsz = 240 * 1024;
   if (setsockopt (s, SOL_SOCKET, SO_RCVBUF,
-                  &rxsockbufsz, sizeof (rxsockbufsz)))
+                  (const char *)&rxsockbufsz, sizeof (rxsockbufsz)))
     mp_msg (MSGT_OPEN, MSGL_ERR, "Couldn't set receive socket buffer size\n");
 
   /* if multicast address, add membership */
@@ -321,7 +321,7 @@ rtp_connect (char *hostname, int port)
     mcast.imr_multiaddr.s_addr = sin.sin_addr.s_addr;
     mcast.imr_interface.s_addr = 0;
 
-    if (setsockopt (s, IPPROTO_IP, IP_ADD_MEMBERSHIP, &mcast, sizeof (mcast)))
+    if (setsockopt (s, IPPROTO_IP, IP_ADD_MEMBERSHIP, (const char *)&mcast, sizeof (mcast)))
     {
       mp_msg (MSGT_OPEN, MSGL_ERR, "IP_ADD_MEMBERSHIP failed\n");
       close (s);
@@ -365,7 +365,7 @@ rtp_connect (char *hostname, int port)
   }
 
   err_len = sizeof (err);
-  getsockopt (s, SOL_SOCKET, SO_ERROR, &err, (socklen_t *) &err_len);
+  getsockopt (s, SOL_SOCKET, SO_ERROR, (char *)&err, (socklen_t *) &err_len);
   if (err)
   {
     mp_msg (MSGT_OPEN, MSGL_ERR, "Socket error: %d\n", err);

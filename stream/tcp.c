@@ -126,8 +126,8 @@ connect2Server_with_af(char *host, int port, int af,int verb) {
 	to.tv_sec = 10;
 	to.tv_usec = 0;
 #endif
-	setsockopt(socket_server_fd, SOL_SOCKET, SO_RCVTIMEO, &to, sizeof(to));
-	setsockopt(socket_server_fd, SOL_SOCKET, SO_SNDTIMEO, &to, sizeof(to));
+	setsockopt(socket_server_fd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&to, sizeof(to));
+	setsockopt(socket_server_fd, SOL_SOCKET, SO_SNDTIMEO, (const char *)&to, sizeof(to));
 #endif
 
 	switch (af) {
@@ -248,7 +248,7 @@ connect2Server_with_af(char *host, int port, int af,int verb) {
 #endif
 	// Check if there were any errors
 	err_len = sizeof(int);
-	ret =  getsockopt(socket_server_fd,SOL_SOCKET,SO_ERROR,&err,&err_len);
+	ret =  getsockopt(socket_server_fd,SOL_SOCKET,SO_ERROR,(char *)&err,&err_len);
 	if(ret < 0) {
 		mp_msg(MSGT_NETWORK,MSGL_ERR,MSGTR_MPDEMUX_NW_GetSockOptFailed,strerror(errno));
 		goto err_out;

@@ -1437,6 +1437,10 @@ for ac_option do
   --disable-avx) _avx=no;;
   --enable-avx2) _avx2=yes;;
   --disable-avx2) _avx2=no;;
+  --enable-avx512) _avx512=yes;;
+  --disable-avx512) _avx512=no;;
+  --enable-avx512icl) _avx512icl=yes;;
+  --disable-avx512icl) _avx512icl=no;;
   --enable-xop) _xop=yes;;
   --disable-xop) _xop=no;;
   --enable-fma3) _fma3=yes;;
@@ -1480,6 +1484,7 @@ for ac_option do
   # Handle these options in a second pass.
   --*-decoder=*|--*-encoder=*|--*-parser=*|--*-protocol=*|--*-demuxer=*|--*-muxer=*|--*-filter=*)  ;;
 
+  --disable-decoders|--disable-encoders|--disable-demuxers|--disable-muxers|--disable-parsers|--disable-protocols|--disable-filters) ;;
   *)
     echo "Unknown parameter: $ac_option"
     exit 1
@@ -1679,6 +1684,13 @@ for ac_option do
   --enable-muxer=*)     libavmuxers="$libavmuxers       $(option_value_uc $ac_option)" ;;
   --enable-filter=*)    libavfilters="$libavfilters     $(option_value_uc $ac_option)" ;;
 
+  --disable-decoders)   libavdecoders= ;;
+  --disable-encoders)   libavencoders= ;;
+  --disable-demuxers)   libavdemuxers= ;;
+  --disable-muxers)     libavmuxers= ;;
+  --disable-parsers)    libavparsers= ;;
+  --disable-protocols)  libavprotocols= ;;
+  --disable-filters)    libavfilters= ;;
   --disable-decoder=*)  libavdecoders=$(filter_out_component  decoder  "$(option_value_uc $ac_option)") ;;
   --disable-encoder=*)  libavencoders=$(filter_out_component  encoder  "$(option_value_uc $ac_option)") ;;
   --disable-parser=*)   libavparsers=$(filter_out_component   parser   "$(option_value_uc $ac_option)") ;;
@@ -3755,7 +3767,7 @@ echores "$_nanosleep"
 echocheck "windows.h"
 windows_h=no
 def_windows_h='#define HAVE_WINDOWS_H 0'
-header_check windows.h && windows_h=yes && def_windows_h='#define HAVE_WINDOWS_H 1' && extra_cflags="$extra_cflags -D_WIN32_WINNT=0x0600"
+header_check windows.h && windows_h=yes && def_windows_h='#define HAVE_WINDOWS_H 1' && case "$extra_cflags" in *-D_WIN32_WINNT=*) ;; *) extra_cflags="$extra_cflags -D_WIN32_WINNT=0x0600" ;; esac
 echores "$windows_h"
 
 echocheck "socklib"
@@ -4113,7 +4125,7 @@ int main(int argc, char **argv) {
     return sse2test(argc);
 }
 EOF
-cc_check && emmintrin_h=yes &&
+test "$_sse2" = yes && cc_check && emmintrin_h=yes &&
   def_emmintrin_h='#define HAVE_EMMINTRIN_H 1'
 echores "$emmintrin_h"
 
@@ -8960,7 +8972,7 @@ CONFIG_FAANIDCT= yes
 CONFIG_FDCTDSP = yes
 CONFIG_FLACDSP = yes
 CONFIG_FMTCONVERT = yes
-CONFIG_FRAME_THREAD_ENCODER = yes
+CONFIG_FRAME_THREAD_ENCODER = no
 CONFIG_FFT     = yes
 CONFIG_G722DSP = yes
 CONFIG_GOLOMB  = yes
@@ -9491,7 +9503,7 @@ $def_io_h
 $def_poll_h
 $def_windows_h
 $def_emmintrin_h
-#if ARCH_X86_32
+#if ARCH_X86_32 && HAVE_SSE2
 #define ATTR_TARGET_SSE2 __attribute__((target("sse2")))
 #else
 #define ATTR_TARGET_SSE2
@@ -9679,7 +9691,7 @@ $def_struct_pollfd
 #define CONFIG_FDCTDSP 1
 #define CONFIG_FLACDSP 1
 #define CONFIG_FMTCONVERT 1
-#define CONFIG_FRAME_THREAD_ENCODER 1
+#define CONFIG_FRAME_THREAD_ENCODER 0
 #define CONFIG_FFT 1
 #define CONFIG_G722DSP 1
 #define CONFIG_GOLOMB 1

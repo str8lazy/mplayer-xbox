@@ -553,7 +553,7 @@ static const extfunc_desc_t extfuncs[] = {
   {NULL}
 };
 
-static GLvoid *wrap_glMapBuffer(GLenum target, ptrdiff_t offset, ptrdiff_t range, unsigned flags) {
+static GLvoid * GLAPIENTRY wrap_glMapBuffer(GLenum target, ptrdiff_t offset, ptrdiff_t range, unsigned flags) {
   GLenum access = GL_READ_WRITE;
   if (offset != 0 || range == 0 || !(flags & (GL_MAP_WRITE_BIT | GL_MAP_READ_BIT)))
     return NULL;

@@ -487,8 +487,8 @@ static int get_win32_cmdline(int *argc_ptr, char **argv_ptr[])
     if (!kernel32 || !shell32)
         goto err_out;
     wc2mb = GetProcAddress(kernel32, "WideCharToMultiByte");
-    getCmdlW = GetProcAddress(kernel32, "GetCommandLineW");
-    cmdl2argv = GetProcAddress(shell32, "CommandLineToArgvW");
+    getCmdlW = (void *)GetProcAddress(kernel32, "GetCommandLineW");
+    cmdl2argv = (void *)GetProcAddress(shell32, "CommandLineToArgvW");
     if (!wc2mb || !getCmdlW || !cmdl2argv)
         goto err_out;
 

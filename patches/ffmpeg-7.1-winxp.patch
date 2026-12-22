@@ -1,0 +1,14 @@
+diff --git a/libavutil/wchar_filename.h b/libavutil/wchar_filename.h
+index 1370a08..e1e7223 100644
+--- a/libavutil/wchar_filename.h
++++ b/libavutil/wchar_filename.h
+@@ -49,6 +49,9 @@ av_warn_unused_result
+ static inline int wchartocp(unsigned int code_page, const wchar_t *filename_w,
+                             char **filename)
+ {
++#ifndef WC_ERR_INVALID_CHARS
++#define WC_ERR_INVALID_CHARS 0
++#endif
+     DWORD flags = code_page == CP_UTF8 ? WC_ERR_INVALID_CHARS : 0;
+     int num_chars = WideCharToMultiByte(code_page, flags, filename_w, -1,
+                                         NULL, 0, NULL, NULL);

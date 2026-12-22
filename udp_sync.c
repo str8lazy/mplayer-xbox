@@ -118,7 +118,7 @@ static int get_udp(int blocking, double *master_position)
             return -1;
         }
 
-        setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, &tv, sizeof(tv));
+        setsockopt(sockfd, SOL_SOCKET, SO_RCVTIMEO, (const char *)&tv, sizeof(tv));
 
     }
 
@@ -162,7 +162,7 @@ void send_udp(const char *send_to_ip, int port, char *mesg)
             exit_player(EXIT_ERROR);
 
         // Enable broadcast
-        setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, &one, sizeof(one));
+        setsockopt(sockfd, SOL_SOCKET, SO_BROADCAST, (const char *)&one, sizeof(one));
 
 #if HAVE_WINSOCK2_H
         socketinfo.sin_addr.s_addr = inet_addr(send_to_ip);

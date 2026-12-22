@@ -105,7 +105,7 @@ udp_open_socket (URL_t *url)
   server_address.sin_family = AF_INET;
   server_address.sin_port = htons (url->port);
 
-  if(reuse_socket && setsockopt(socket_server_fd, SOL_SOCKET, SO_REUSEADDR, &reuse, sizeof(reuse)))
+  if(reuse_socket && setsockopt(socket_server_fd, SOL_SOCKET, SO_REUSEADDR, (const char *)&reuse, sizeof(reuse)))
       mp_msg(MSGT_NETWORK, MSGL_ERR, "SO_REUSEADDR failed! ignore.\n");
 
   if (bind (socket_server_fd, (struct sockaddr *) &server_address,
@@ -147,7 +147,7 @@ udp_open_socket (URL_t *url)
   /* Increase the socket rx buffer size to maximum -- this is UDP */
   rxsockbufsz = 240 * 1024;
   if (setsockopt (socket_server_fd, SOL_SOCKET, SO_RCVBUF,
-                  &rxsockbufsz, sizeof (rxsockbufsz)))
+                  (const char *)&rxsockbufsz, sizeof (rxsockbufsz)))
   {
     mp_msg (MSGT_NETWORK, MSGL_ERR,
             "Couldn't set receive socket buffer size\n");
@@ -159,7 +159,7 @@ udp_open_socket (URL_t *url)
     mcast.imr_interface.s_addr = 0;
 
     if (setsockopt (socket_server_fd, IPPROTO_IP,
-                    IP_ADD_MEMBERSHIP, &mcast, sizeof (mcast)))
+                    IP_ADD_MEMBERSHIP, (const char *)&mcast, sizeof (mcast)))
     {
       mp_msg (MSGT_NETWORK, MSGL_ERR, "IP_ADD_MEMBERSHIP failed (do you have multicasting enabled in your kernel?)\n");
       closesocket (socket_server_fd);
@@ -191,7 +191,7 @@ udp_open_socket (URL_t *url)
   }
 
   err_len = sizeof (err);
-  getsockopt (socket_server_fd, SOL_SOCKET, SO_ERROR, &err, &err_len);
+  getsockopt (socket_server_fd, SOL_SOCKET, SO_ERROR, (char *)&err, &err_len);
   if (err)
   {
     mp_msg (MSGT_NETWORK, MSGL_DBG2, "Socket error: %d\n", err);
